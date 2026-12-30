@@ -65,6 +65,13 @@ def _deref(
     return current if isinstance(current, dict) else {}, tuple(refs), None
 
 
+def _validate_max_depth(max_depth: int) -> None:
+    if not isinstance(max_depth, int) or isinstance(max_depth, bool):
+        raise TypeError("max_depth must be an integer")
+    if not 0 <= max_depth <= _MAX_DIFF_DEPTH:
+        raise ValueError(f"max_depth must be between 0 and {_MAX_DIFF_DEPTH}")
+
+
 def _diff_node(
     old_raw: dict[str, Any],
     new_raw: dict[str, Any],
@@ -75,10 +82,11 @@ def _diff_node(
     path: str,
     direction: DiffDirection,
     changes: list[SchemaChange],
+    max_depth: int,
     visited: frozenset[tuple[Any, Any]] = frozenset(),
     depth: int = 0,
 ) -> None:
-    if depth > _MAX_DIFF_DEPTH:
+    if depth > max_depth:
         changes.append(
             SchemaChange(
                 code="TSD110",
@@ -231,6 +239,7 @@ def _diff_node(
             direction=direction,
             changes=changes,
             visited=next_visited,
+            max_depth=max_depth,
             depth=depth + 1,
         )
 
@@ -294,6 +303,7 @@ def _diff_node(
             direction=direction,
             changes=changes,
             visited=next_visited,
+            max_depth=max_depth,
             depth=depth + 1,
         )
 
@@ -308,6 +318,7 @@ def _diff_node(
             direction=direction,
             changes=changes,
             visited=next_visited,
+            max_depth=max_depth,
             depth=depth + 1,
         )
 
@@ -318,10 +329,17 @@ def diff_schemas(
     *,
     tool_name: str = "<schema>",
     direction: DiffDirection = "input",
+    max_depth: int = _MAX_DIFF_DEPTH,
 ) -> list[SchemaChange]:
-    """Compare two raw JSON Schemas and return breaking/warning/info contract changes."""
+    """Compare two raw JSON Schemas and return breaking/warning/info contract changes.
+
+    The root is at depth zero. Recursive comparisons of properties, array items,
+    and additional properties beyond ``max_depth`` yield a TSD110 warning.
+    Set a smaller limit for a shallower comparison (0 through 64 inclusive).
+    """
     if direction not in ("input", "output"):
         raise ValueError(f"Unsupported diff direction: {direction!r}")
+    _validate_max_depth(max_depth)
     changes: list[SchemaChange] = []
     _diff_node(
         old_schema,
@@ -332,6 +350,7 @@ def diff_schemas(
         path="$",
         direction=direction,
         changes=changes,
+        max_depth=max_depth,
     )
     return changes
 
@@ -342,10 +361,16 @@ def diff_tools(
     *,
     targets: tuple[str, ...] = ALL_TARGETS,
     direction: DiffDirection = "input",
+    max_depth: int = _MAX_DIFF_DEPTH,
 ) -> SchemaDiffReport:
-    """Compare baseline vs candidate toolsets for contract, budget, and provider drift."""
+    """Compare toolsets for contract, budget, and provider drift.
+
+    ``max_depth`` applies to schema comparison as in ``diff_schemas``, not token
+    estimation or provider audits.
+    """
     if direction not in ("input", "output"):
         raise ValueError(f"Unsupported diff direction: {direction!r}")
+    _validate_max_depth(max_depth)
     changes: list[SchemaChange] = []
     old_by_name = {t.name: t for t in baseline if t.name}
     new_by_name = {t.name: t for t in candidate if t.name}
@@ -376,6 +401,7 @@ def diff_tools(
                 new_tool.schema,
                 tool_name=name,
                 direction=direction,
+                max_depth=max_depth,
             )
         )
 
