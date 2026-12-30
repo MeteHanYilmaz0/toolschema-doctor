@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
+from toolschema_doctor import __version__
 from toolschema_doctor.cli import _format_github, _source_file, main
 from toolschema_doctor.loader import load_tools_from_python
 from toolschema_doctor.models import AuditReport, Diagnostic
@@ -48,6 +50,17 @@ def test_load_tools_from_python_ast_extracts_types_without_import(
     assert tool.schema["properties"]["service"] == {"type": "string"}
     assert tool.schema["properties"]["limit"] == {"type": "integer", "default": 20}
     assert tool.schema["properties"]["tags"]["type"] == ["array", "null"]
+
+
+def test_cli_version(capsys) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+
+    assert excinfo.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"toolschema-doctor {__version__}\n"
+    assert re.match(r"^toolschema-doctor \d+\.\d+\.\d+$", captured.out)
+    assert not captured.err
 
 
 def test_cli_check_normalize_and_budget_end_to_end(tmp_path: Path, capsys) -> None:
