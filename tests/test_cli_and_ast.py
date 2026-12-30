@@ -166,3 +166,58 @@ def test_invalid_cli_options_across_subcommands(tmp_path: Path) -> None:
         )
         == 2
     )
+
+
+@pytest.mark.parametrize(
+    ("command", "status"),
+    [
+        (["check", "--targets", "mcp"], 1),
+        (["normalize", "--target", "mcp"], 1),
+        (["diff"], 2),
+        (["budget"], 2),
+        (["migrate", "--from", "openai", "--to", "mcp", "--tools"], 2),
+    ],
+)
+@pytest.mark.parametrize("contents", ["{", "", '["invalid"]', "{}", None])
+def test_cli_names_bad_input_alongside_valid_tool(
+    tmp_path: Path, capsys, command: list[str], status: int, contents: str | None
+) -> None:
+    good = tmp_path / "valid.json"
+    good.write_text(
+        json.dumps({
+            "name": "list_cities",
+            "description": "List available cities in the directory.",
+            "inputSchema": {"type": "object", "properties": {}},
+        }),
+        encoding="utf-8",
+    )
+    bad = tmp_path / "broken.json"
+    if contents is not None:
+        bad.write_text(contents, encoding="utf-8")
+
+    assert main([*command, str(good), str(bad)]) == status
+    captured = capsys.readouterr()
+    output = captured.out + captured.err
+    assert bad.name in output
+    assert "Traceback" not in output
+
+
+def test_cli_budget_missing_file_json_is_still_machine_readable(tmp_path: Path, capsys) -> None:
+    missing = tmp_path / "absent.json"
+    assert main(["budget", str(missing), "--json"]) == 2
+    captured = capsys.readouterr()
+    diagnostic = json.loads(captured.out)["diagnostics"][0]
+    assert diagnostic["code"] == "TSD001"
+    assert diagnostic["source"] == str(missing)
+    assert not captured.err
+
+
+def test_cli_budget_limit_is_not_a_load_error(tmp_path: Path, capsys) -> None:
+    tool = tmp_path / "valid.json"
+    tool.write_text(
+        '{"name":"list_cities","inputSchema":{"type":"object","properties":{}}}',
+        encoding="utf-8",
+    )
+    assert main(["budget", str(tool)]) == 0
+    assert main(["budget", str(tool), "--max-tokens", "1"]) == 1
+    assert not capsys.readouterr().err

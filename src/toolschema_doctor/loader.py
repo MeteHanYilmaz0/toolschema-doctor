@@ -391,6 +391,20 @@ def load_tools_from_paths(paths: list[Path]) -> tuple[list[ToolSpec], list[Diagn
     tools: list[ToolSpec] = []
     diags: list[Diagnostic] = []
 
+    for path in paths:
+        if not path.exists():
+            diags.append(
+                Diagnostic(
+                    code="TSD001",
+                    severity="error",
+                    target="general",
+                    tool_name=path.stem,
+                    json_path="$",
+                    message="Input path does not exist",
+                    source=str(path),
+                )
+            )
+
     for file_path in _iter_input_files(paths):
         if file_path.suffix == ".py":
             try:

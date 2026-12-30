@@ -351,7 +351,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(report.to_dict(), indent=2))
         else:
             print(_format_budget_table(report))
-        return 1 if report.total_tokens > args.max_tokens or load_diags else 0
+            for d in load_diags:
+                print(f"[ERROR] {d.source}: {d.message}", file=sys.stderr)
+        if load_diags:
+            return 2
+        return 1 if report.total_tokens > args.max_tokens else 0
 
     if args.command == "diff":
         try:
