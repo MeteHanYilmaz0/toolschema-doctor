@@ -246,7 +246,11 @@ Compare a released baseline against a PR candidate explicitly in `input` (caller
 toolschema-doctor diff v1_tools.json v2_tools.json --direction input --on-inconclusive fail
 toolschema-doctor diff v1_tools.json v2_tools.json --direction output --format github --strict
 toolschema-doctor diff v1_tools.json v2_tools.json --format sarif > changes.sarif
+toolschema-doctor diff v1_tools.json v2_tools.json --format markdown > changes.md
 ```
+
+Markdown output includes direction, tool/token counts and changes in tables for
+a PR or CI summary. It uses the same exit codes as the other formats.
 
 #### What if a payment tool adds `refunded`?
 
