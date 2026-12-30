@@ -1,0 +1,12 @@
+{
+  "name": "inspect_graph",
+  "description": "Inspect graph.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "$ref": "#/$defs/MissingA"
+      }
+    }
+  }
+}

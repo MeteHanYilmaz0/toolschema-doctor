@@ -1,0 +1,17 @@
+{
+  "name": "lookup_order",
+  "description": "Lookup order by ID.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "type": "string",
+        "minLength": 8,
+        "pattern": "^ORD-[0-9]+$"
+      }
+    },
+    "required": [
+      "order_id"
+    ]
+  }
+}

@@ -1,27 +1,27 @@
 {
-  "corpus_version": "2.0",
-  "total_cases": 40,
+  "corpus_version": "3.0",
+  "total_cases": 56,
   "summary": {
     "confusion_matrix": {
       "compatible": {
-        "compatible": 8,
+        "compatible": 13,
         "breaking": 0,
         "inconclusive": 0
       },
       "breaking": {
         "compatible": 0,
-        "breaking": 28,
+        "breaking": 35,
         "inconclusive": 0
       },
       "inconclusive": {
         "compatible": 0,
         "breaking": 0,
-        "inconclusive": 4
+        "inconclusive": 8
       }
     },
-    "true_positives": 28,
+    "true_positives": 35,
     "false_positives": 0,
-    "true_negatives": 8,
+    "true_negatives": 13,
     "false_negatives": 0,
     "false_compatible": 0,
     "conservative_inconclusive": 0,
@@ -30,11 +30,11 @@
     "breaking_precision": 1.0,
     "breaking_recall": 1.0,
     "false_compatible_rate": 0.0,
-    "inconclusive_rate": 0.1,
-    "analysis_coverage": 0.9,
+    "inconclusive_rate": 0.1429,
+    "analysis_coverage": 0.8571,
     "f1": 1.0,
-    "unsupported_expected": 4,
-    "unsupported_detected": 4,
+    "unsupported_expected": 8,
+    "unsupported_detected": 8,
     "location_accuracy": 1.0
   },
   "cases": [
@@ -45,7 +45,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 1.072,
+      "latency_ms": 0.3,
       "detected_codes": [
         "TSD105"
       ]
@@ -57,7 +57,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.574,
+      "latency_ms": 0.195,
       "detected_codes": [
         "TSD103",
         "TSD107"
@@ -70,7 +70,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 0.584,
+      "latency_ms": 0.226,
       "detected_codes": [
         "TSD109",
         "TSD107"
@@ -83,7 +83,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.565,
+      "latency_ms": 0.185,
       "detected_codes": [
         "TSD104"
       ]
@@ -95,7 +95,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 1.002,
+      "latency_ms": 0.276,
       "detected_codes": [
         "TSD104"
       ]
@@ -107,7 +107,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.689,
+      "latency_ms": 0.179,
       "detected_codes": [
         "TSD105"
       ]
@@ -119,7 +119,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 0.615,
+      "latency_ms": 0.271,
       "detected_codes": [
         "TSD109"
       ]
@@ -131,7 +131,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.712,
+      "latency_ms": 0.202,
       "detected_codes": [
         "TSD105"
       ]
@@ -143,7 +143,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.713,
+      "latency_ms": 0.186,
       "detected_codes": [
         "TSD105"
       ]
@@ -155,7 +155,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 1.282,
+      "latency_ms": 0.341,
       "detected_codes": []
     },
     {
@@ -165,7 +165,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 1.073,
+      "latency_ms": 0.302,
       "detected_codes": [
         "TSD104"
       ]
@@ -177,7 +177,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.603,
+      "latency_ms": 0.197,
       "detected_codes": [
         "TSD101"
       ]
@@ -189,7 +189,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.704,
+      "latency_ms": 0.399,
       "detected_codes": [
         "TSD103",
         "TSD106"
@@ -202,7 +202,7 @@
       "expected": "inconclusive",
       "predicted": "inconclusive",
       "matched_location": true,
-      "latency_ms": 0.603,
+      "latency_ms": 0.223,
       "detected_codes": [
         "TSD110"
       ]
@@ -214,7 +214,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 0.717,
+      "latency_ms": 0.225,
       "detected_codes": []
     },
     {
@@ -224,7 +224,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.516,
+      "latency_ms": 0.187,
       "detected_codes": [
         "TSD103"
       ]
@@ -236,7 +236,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.525,
+      "latency_ms": 0.181,
       "detected_codes": [
         "TSD105",
         "TSD106"
@@ -249,7 +249,7 @@
       "expected": "inconclusive",
       "predicted": "inconclusive",
       "matched_location": true,
-      "latency_ms": 0.54,
+      "latency_ms": 0.21,
       "detected_codes": [
         "TSD110",
         "TSD106"
@@ -262,7 +262,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 2.819,
+      "latency_ms": 1.042,
       "detected_codes": [
         "TSD108",
         "TSD108"
@@ -275,7 +275,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.551,
+      "latency_ms": 0.172,
       "detected_codes": [
         "TSD105"
       ]
@@ -287,7 +287,7 @@
       "expected": "inconclusive",
       "predicted": "inconclusive",
       "matched_location": true,
-      "latency_ms": 0.736,
+      "latency_ms": 0.202,
       "detected_codes": [
         "TSD110"
       ]
@@ -299,7 +299,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.504,
+      "latency_ms": 0.174,
       "detected_codes": [
         "TSD102"
       ]
@@ -311,7 +311,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.523,
+      "latency_ms": 0.174,
       "detected_codes": [
         "TSD105"
       ]
@@ -323,7 +323,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 0.427,
+      "latency_ms": 0.199,
       "detected_codes": []
     },
     {
@@ -333,7 +333,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.482,
+      "latency_ms": 0.212,
       "detected_codes": [
         "TSD105"
       ]
@@ -345,7 +345,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.785,
+      "latency_ms": 0.205,
       "detected_codes": [
         "TSD105"
       ]
@@ -357,7 +357,7 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 0.525,
+      "latency_ms": 0.264,
       "detected_codes": []
     },
     {
@@ -367,7 +367,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.667,
+      "latency_ms": 0.185,
       "detected_codes": [
         "TSD105"
       ]
@@ -379,7 +379,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.648,
+      "latency_ms": 0.183,
       "detected_codes": [
         "TSD104",
         "TSD105"
@@ -392,7 +392,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.516,
+      "latency_ms": 0.171,
       "detected_codes": [
         "TSD105"
       ]
@@ -404,7 +404,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.803,
+      "latency_ms": 0.233,
       "detected_codes": [
         "TSD105",
         "TSD106"
@@ -417,7 +417,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.61,
+      "latency_ms": 0.204,
       "detected_codes": [
         "TSD105"
       ]
@@ -429,7 +429,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.779,
+      "latency_ms": 0.22,
       "detected_codes": [
         "TSD103",
         "TSD107",
@@ -443,7 +443,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.664,
+      "latency_ms": 0.216,
       "detected_codes": [
         "TSD103"
       ]
@@ -455,7 +455,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.622,
+      "latency_ms": 0.175,
       "detected_codes": [
         "TSD105",
         "TSD107",
@@ -469,7 +469,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.616,
+      "latency_ms": 0.19,
       "detected_codes": [
         "TSD105"
       ]
@@ -481,7 +481,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.63,
+      "latency_ms": 0.162,
       "detected_codes": [
         "TSD105"
       ]
@@ -493,7 +493,7 @@
       "expected": "breaking",
       "predicted": "breaking",
       "matched_location": true,
-      "latency_ms": 0.548,
+      "latency_ms": 0.194,
       "detected_codes": [
         "TSD104"
       ]
@@ -505,7 +505,7 @@
       "expected": "inconclusive",
       "predicted": "inconclusive",
       "matched_location": true,
-      "latency_ms": 0.613,
+      "latency_ms": 0.194,
       "detected_codes": [
         "TSD110"
       ]
@@ -517,8 +517,193 @@
       "expected": "compatible",
       "predicted": "compatible",
       "matched_location": false,
-      "latency_ms": 0.473,
+      "latency_ms": 0.159,
       "detected_codes": []
+    },
+    {
+      "id": "adv-41",
+      "provider": "openai",
+      "direction": "input",
+      "expected": "compatible",
+      "predicted": "compatible",
+      "matched_location": false,
+      "latency_ms": 0.166,
+      "detected_codes": []
+    },
+    {
+      "id": "adv-42",
+      "provider": "claude",
+      "direction": "output",
+      "expected": "compatible",
+      "predicted": "compatible",
+      "matched_location": false,
+      "latency_ms": 0.182,
+      "detected_codes": []
+    },
+    {
+      "id": "adv-43",
+      "provider": "mcp",
+      "direction": "input",
+      "expected": "compatible",
+      "predicted": "compatible",
+      "matched_location": false,
+      "latency_ms": 0.233,
+      "detected_codes": []
+    },
+    {
+      "id": "adv-44",
+      "provider": "gemini",
+      "direction": "input",
+      "expected": "compatible",
+      "predicted": "compatible",
+      "matched_location": false,
+      "latency_ms": 0.175,
+      "detected_codes": []
+    },
+    {
+      "id": "adv-45",
+      "provider": "openai",
+      "direction": "output",
+      "expected": "compatible",
+      "predicted": "compatible",
+      "matched_location": false,
+      "latency_ms": 0.161,
+      "detected_codes": []
+    },
+    {
+      "id": "adv-46",
+      "provider": "mcp",
+      "direction": "input",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.237,
+      "detected_codes": [
+        "TSD104",
+        "TSD105"
+      ]
+    },
+    {
+      "id": "adv-47",
+      "provider": "openai",
+      "direction": "output",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.18,
+      "detected_codes": [
+        "TSD104",
+        "TSD105"
+      ]
+    },
+    {
+      "id": "adv-48",
+      "provider": "claude",
+      "direction": "input",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.256,
+      "detected_codes": [
+        "TSD105"
+      ]
+    },
+    {
+      "id": "adv-49",
+      "provider": "openai",
+      "direction": "output",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.272,
+      "detected_codes": [
+        "TSD104",
+        "TSD107"
+      ]
+    },
+    {
+      "id": "adv-50",
+      "provider": "gemini",
+      "direction": "input",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.242,
+      "detected_codes": [
+        "TSD103"
+      ]
+    },
+    {
+      "id": "adv-51",
+      "provider": "mcp",
+      "direction": "input",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.2,
+      "detected_codes": [
+        "TSD105"
+      ]
+    },
+    {
+      "id": "adv-52",
+      "provider": "claude",
+      "direction": "output",
+      "expected": "breaking",
+      "predicted": "breaking",
+      "matched_location": true,
+      "latency_ms": 0.357,
+      "detected_codes": [
+        "TSD105"
+      ]
+    },
+    {
+      "id": "adv-53",
+      "provider": "mcp",
+      "direction": "input",
+      "expected": "inconclusive",
+      "predicted": "inconclusive",
+      "matched_location": true,
+      "latency_ms": 2.689,
+      "detected_codes": [
+        "TSD110"
+      ]
+    },
+    {
+      "id": "adv-54",
+      "provider": "gemini",
+      "direction": "input",
+      "expected": "inconclusive",
+      "predicted": "inconclusive",
+      "matched_location": true,
+      "latency_ms": 0.329,
+      "detected_codes": [
+        "TSD110"
+      ]
+    },
+    {
+      "id": "adv-55",
+      "provider": "claude",
+      "direction": "output",
+      "expected": "inconclusive",
+      "predicted": "inconclusive",
+      "matched_location": true,
+      "latency_ms": 0.171,
+      "detected_codes": [
+        "TSD110"
+      ]
+    },
+    {
+      "id": "adv-56",
+      "provider": "openai",
+      "direction": "output",
+      "expected": "inconclusive",
+      "predicted": "inconclusive",
+      "matched_location": true,
+      "latency_ms": 0.213,
+      "detected_codes": [
+        "TSD110"
+      ]
     }
   ]
 }

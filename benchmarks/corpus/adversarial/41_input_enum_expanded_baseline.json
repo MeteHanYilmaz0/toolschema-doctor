@@ -1,0 +1,19 @@
+{
+  "name": "dispatch_job",
+  "description": "Dispatch background job.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "failed"
+        ]
+      }
+    },
+    "required": [
+      "status"
+    ]
+  }
+}

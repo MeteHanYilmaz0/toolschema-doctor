@@ -1,0 +1,14 @@
+{
+  "name": "toggle_feature",
+  "description": "Toggle feature flag.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "enum": [
+          true
+        ]
+      }
+    }
+  }
+}

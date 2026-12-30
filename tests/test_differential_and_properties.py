@@ -8,6 +8,7 @@ import re
 from typing import Any
 
 from toolschema_doctor import diff_schemas
+from toolschema_doctor._diff_rules import _json_equal
 
 
 def _matches_type(instance: Any, json_type: str) -> bool:
@@ -39,12 +40,9 @@ def _validate_instance(instance: Any, schema: dict[str, Any]) -> bool:
         if not any(_matches_type(instance, str(t)) for t in types):
             return False
 
-    if "const" in schema and (
-        instance != schema["const"]
-        or (type(instance) is bool) != (type(schema["const"]) is bool)
-    ):
+    if "const" in schema and not _json_equal(instance, schema["const"]):
         return False
-    if "enum" in schema and instance not in schema["enum"]:
+    if "enum" in schema and not any(_json_equal(instance, item) for item in schema["enum"]):
         return False
 
     if isinstance(instance, str):

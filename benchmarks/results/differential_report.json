@@ -1,0 +1,30 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "system": "Windows 11 (AMD64)",
+    "jsonschema": "4.26.0",
+    "seed": 20261230,
+    "pairs_per_direction": 500
+  },
+  "directions": {
+    "input": {
+      "total_pairs": 500,
+      "compatible_classified": 203,
+      "breaking_classified": 297,
+      "inconclusive_classified": 0,
+      "false_compatible_witnessed": 0,
+      "compatible_witness_verified": 203,
+      "breaking_witnessed": 149
+    },
+    "output": {
+      "total_pairs": 500,
+      "compatible_classified": 161,
+      "breaking_classified": 339,
+      "inconclusive_classified": 0,
+      "false_compatible_witnessed": 0,
+      "compatible_witness_verified": 161,
+      "breaking_witnessed": 183
+    }
+  },
+  "counterexamples": []
+}

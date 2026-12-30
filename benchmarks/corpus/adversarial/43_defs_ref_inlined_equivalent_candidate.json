@@ -1,0 +1,23 @@
+{
+  "name": "create_customer",
+  "description": "Create customer record.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ]
+  }
+}

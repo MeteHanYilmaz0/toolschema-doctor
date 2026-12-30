@@ -1,0 +1,18 @@
+{
+  "name": "read_sla",
+  "description": "Read SLA metrics.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "uptime_pct": {
+        "type": "integer",
+        "minimum": 90,
+        "maximum": 100
+      }
+    },
+    "required": [
+      "uptime_pct"
+    ],
+    "additionalProperties": false
+  }
+}

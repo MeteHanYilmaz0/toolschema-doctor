@@ -79,6 +79,18 @@ def _diff_node(
     depth: int = 0,
 ) -> None:
     if depth > _MAX_DIFF_DEPTH:
+        changes.append(
+            SchemaChange(
+                code="TSD110",
+                severity="warning",
+                tool_name=tool_name,
+                json_path=path,
+                message=(
+                    "Maximum comparison depth exceeded. "
+                    "Compatibility could not be determined."
+                ),
+            )
+        )
         return
 
     old, old_refs, old_missing_ref = _deref(old_raw, old_root)
@@ -233,6 +245,21 @@ def _diff_node(
                         tool_name=tool_name,
                         json_path=prop_path,
                         message=f"Added new required property '{prop_name}'",
+                        old_value=None,
+                        new_value=new_props[prop_name],
+                    )
+                )
+            elif direction == "output" and old.get("additionalProperties", True) is False:
+                changes.append(
+                    SchemaChange(
+                        code="TSD105",
+                        severity="breaking",
+                        tool_name=tool_name,
+                        json_path=prop_path,
+                        message=(
+                            f"Added output property '{prop_name}' rejected by "
+                            "baseline 'additionalProperties: false'"
+                        ),
                         old_value=None,
                         new_value=new_props[prop_name],
                     )

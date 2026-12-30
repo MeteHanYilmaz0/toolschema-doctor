@@ -213,7 +213,9 @@ def _check_enum_changes(
     new_enum = new.get("enum")
     if isinstance(old_enum, list) and isinstance(new_enum, list):
         if direction == "input":
-            removed = [v for v in old_enum if v not in new_enum]
+            removed = [
+                v for v in old_enum if not any(_json_equal(v, cand) for cand in new_enum)
+            ]
             if removed:
                 changes.append(
                     SchemaChange(
@@ -227,7 +229,9 @@ def _check_enum_changes(
                     )
                 )
         else:
-            added = [v for v in new_enum if v not in old_enum]
+            added = [
+                v for v in new_enum if not any(_json_equal(v, cand) for cand in old_enum)
+            ]
             if added:
                 changes.append(
                     SchemaChange(
@@ -268,8 +272,16 @@ def _check_enum_changes(
 
 
 def _json_equal(a: Any, b: Any) -> bool:
-    """Compare two JSON values strictly distinguishing bool from int (True != 1)."""
-    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+    """Compare two JSON values strictly distinguishing bool from int (True != 1, 1 == 1.0)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a is b
+    if isinstance(a, int | float) and isinstance(b, int | float):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_json_equal(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
+    return type(a) is type(b) and a == b
 
 
 def _is_positive_number(val: Any) -> bool:

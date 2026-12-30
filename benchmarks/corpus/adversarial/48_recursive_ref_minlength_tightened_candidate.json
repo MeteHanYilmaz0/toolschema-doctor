@@ -1,0 +1,24 @@
+{
+  "name": "eval_tree",
+  "description": "Evaluate recursive node tree.",
+  "inputSchema": {
+    "$defs": {
+      "Node": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 6
+          },
+          "next": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    },
+    "$ref": "#/$defs/Node"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "submit_cart",
+  "description": "Submit shopping cart.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "qty": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "qty"
+          ]
+        }
+      }
+    },
+    "required": [
+      "items"
+    ]
+  }
+}

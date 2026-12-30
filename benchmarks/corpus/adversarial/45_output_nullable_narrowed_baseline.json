@@ -1,0 +1,18 @@
+{
+  "name": "get_profile",
+  "description": "Fetch user profile.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "handle"
+    ]
+  }
+}

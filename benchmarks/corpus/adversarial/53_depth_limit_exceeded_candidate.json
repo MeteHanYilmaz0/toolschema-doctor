@@ -1,0 +1,347 @@
+{
+  "name": "deep_contract",
+  "description": "Deep schema.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "child": {
+        "type": "object",
+        "properties": {
+          "child": {
+            "type": "object",
+            "properties": {
+              "child": {
+                "type": "object",
+                "properties": {
+                  "child": {
+                    "type": "object",
+                    "properties": {
+                      "child": {
+                        "type": "object",
+                        "properties": {
+                          "child": {
+                            "type": "object",
+                            "properties": {
+                              "child": {
+                                "type": "object",
+                                "properties": {
+                                  "child": {
+                                    "type": "object",
+                                    "properties": {
+                                      "child": {
+                                        "type": "object",
+                                        "properties": {
+                                          "child": {
+                                            "type": "object",
+                                            "properties": {
+                                              "child": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "child": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "child": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                          "child": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                              "child": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                  "child": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                      "child": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                          "child": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                              "child": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                  "child": {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                      "child": {
+                                                                                        "type": "object",
+                                                                                        "properties": {
+                                                                                          "child": {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                              "child": {
+                                                                                                "type": "object",
+                                                                                                "properties": {
+                                                                                                  "child": {
+                                                                                                    "type": "object",
+                                                                                                    "properties": {
+                                                                                                      "child": {
+                                                                                                        "type": "object",
+                                                                                                        "properties": {
+                                                                                                          "child": {
+                                                                                                            "type": "object",
+                                                                                                            "properties": {
+                                                                                                              "child": {
+                                                                                                                "type": "object",
+                                                                                                                "properties": {
+                                                                                                                  "child": {
+                                                                                                                    "type": "object",
+                                                                                                                    "properties": {
+                                                                                                                      "child": {
+                                                                                                                        "type": "object",
+                                                                                                                        "properties": {
+                                                                                                                          "child": {
+                                                                                                                            "type": "object",
+                                                                                                                            "properties": {
+                                                                                                                              "child": {
+                                                                                                                                "type": "object",
+                                                                                                                                "properties": {
+                                                                                                                                  "child": {
+                                                                                                                                    "type": "object",
+                                                                                                                                    "properties": {
+                                                                                                                                      "child": {
+                                                                                                                                        "type": "object",
+                                                                                                                                        "properties": {
+                                                                                                                                          "child": {
+                                                                                                                                            "type": "object",
+                                                                                                                                            "properties": {
+                                                                                                                                              "child": {
+                                                                                                                                                "type": "object",
+                                                                                                                                                "properties": {
+                                                                                                                                                  "child": {
+                                                                                                                                                    "type": "object",
+                                                                                                                                                    "properties": {
+                                                                                                                                                      "child": {
+                                                                                                                                                        "type": "object",
+                                                                                                                                                        "properties": {
+                                                                                                                                                          "child": {
+                                                                                                                                                            "type": "object",
+                                                                                                                                                            "properties": {
+                                                                                                                                                              "child": {
+                                                                                                                                                                "type": "object",
+                                                                                                                                                                "properties": {
+                                                                                                                                                                  "child": {
+                                                                                                                                                                    "type": "object",
+                                                                                                                                                                    "properties": {
+                                                                                                                                                                      "child": {
+                                                                                                                                                                        "type": "object",
+                                                                                                                                                                        "properties": {
+                                                                                                                                                                          "child": {
+                                                                                                                                                                            "type": "object",
+                                                                                                                                                                            "properties": {
+                                                                                                                                                                              "child": {
+                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                "properties": {
+                                                                                                                                                                                  "child": {
+                                                                                                                                                                                    "type": "object",
+                                                                                                                                                                                    "properties": {
+                                                                                                                                                                                      "child": {
+                                                                                                                                                                                        "type": "object",
+                                                                                                                                                                                        "properties": {
+                                                                                                                                                                                          "child": {
+                                                                                                                                                                                            "type": "object",
+                                                                                                                                                                                            "properties": {
+                                                                                                                                                                                              "child": {
+                                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                                "properties": {
+                                                                                                                                                                                                  "child": {
+                                                                                                                                                                                                    "type": "object",
+                                                                                                                                                                                                    "properties": {
+                                                                                                                                                                                                      "child": {
+                                                                                                                                                                                                        "type": "object",
+                                                                                                                                                                                                        "properties": {
+                                                                                                                                                                                                          "child": {
+                                                                                                                                                                                                            "type": "object",
+                                                                                                                                                                                                            "properties": {
+                                                                                                                                                                                                              "child": {
+                                                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                                                "properties": {
+                                                                                                                                                                                                                  "child": {
+                                                                                                                                                                                                                    "type": "object",
+                                                                                                                                                                                                                    "properties": {
+                                                                                                                                                                                                                      "child": {
+                                                                                                                                                                                                                        "type": "object",
+                                                                                                                                                                                                                        "properties": {
+                                                                                                                                                                                                                          "child": {
+                                                                                                                                                                                                                            "type": "object",
+                                                                                                                                                                                                                            "properties": {
+                                                                                                                                                                                                                              "child": {
+                                                                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                                                                "properties": {
+                                                                                                                                                                                                                                  "child": {
+                                                                                                                                                                                                                                    "type": "object",
+                                                                                                                                                                                                                                    "properties": {
+                                                                                                                                                                                                                                      "child": {
+                                                                                                                                                                                                                                        "type": "object",
+                                                                                                                                                                                                                                        "properties": {
+                                                                                                                                                                                                                                          "child": {
+                                                                                                                                                                                                                                            "type": "object",
+                                                                                                                                                                                                                                            "properties": {
+                                                                                                                                                                                                                                              "child": {
+                                                                                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                                                                                "properties": {
+                                                                                                                                                                                                                                                  "child": {
+                                                                                                                                                                                                                                                    "type": "object",
+                                                                                                                                                                                                                                                    "properties": {
+                                                                                                                                                                                                                                                      "child": {
+                                                                                                                                                                                                                                                        "type": "object",
+                                                                                                                                                                                                                                                        "properties": {
+                                                                                                                                                                                                                                                          "child": {
+                                                                                                                                                                                                                                                            "type": "object",
+                                                                                                                                                                                                                                                            "properties": {
+                                                                                                                                                                                                                                                              "child": {
+                                                                                                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                                                                                                "properties": {
+                                                                                                                                                                                                                                                                  "child": {
+                                                                                                                                                                                                                                                                    "type": "object",
+                                                                                                                                                                                                                                                                    "properties": {
+                                                                                                                                                                                                                                                                      "child": {
+                                                                                                                                                                                                                                                                        "type": "object",
+                                                                                                                                                                                                                                                                        "properties": {
+                                                                                                                                                                                                                                                                          "child": {
+                                                                                                                                                                                                                                                                            "type": "object",
+                                                                                                                                                                                                                                                                            "properties": {
+                                                                                                                                                                                                                                                                              "child": {
+                                                                                                                                                                                                                                                                                "type": "object",
+                                                                                                                                                                                                                                                                                "properties": {
+                                                                                                                                                                                                                                                                                  "child": {
+                                                                                                                                                                                                                                                                                    "type": "integer"
+                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                              }
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                          }
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                      }
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                  }
+                                                                                                                                                                                                }
+                                                                                                                                                                                              }
+                                                                                                                                                                                            }
+                                                                                                                                                                                          }
+                                                                                                                                                                                        }
+                                                                                                                                                                                      }
+                                                                                                                                                                                    }
+                                                                                                                                                                                  }
+                                                                                                                                                                                }
+                                                                                                                                                                              }
+                                                                                                                                                                            }
+                                                                                                                                                                          }
+                                                                                                                                                                        }
+                                                                                                                                                                      }
+                                                                                                                                                                    }
+                                                                                                                                                                  }
+                                                                                                                                                                }
+                                                                                                                                                              }
+                                                                                                                                                            }
+                                                                                                                                                          }
+                                                                                                                                                        }
+                                                                                                                                                      }
+                                                                                                                                                    }
+                                                                                                                                                  }
+                                                                                                                                                }
+                                                                                                                                              }
+                                                                                                                                            }
+                                                                                                                                          }
+                                                                                                                                        }
+                                                                                                                                      }
+                                                                                                                                    }
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

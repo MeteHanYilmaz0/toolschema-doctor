@@ -1,0 +1,16 @@
+{
+  "name": "read_schema_version",
+  "description": "Read schema version.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "string",
+        "enum": [
+          "v1",
+          "v2"
+        ]
+      }
+    }
+  }
+}

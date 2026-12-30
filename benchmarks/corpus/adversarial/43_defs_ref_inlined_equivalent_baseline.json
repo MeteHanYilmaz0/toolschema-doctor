@@ -1,0 +1,28 @@
+{
+  "name": "create_customer",
+  "description": "Create customer record.",
+  "inputSchema": {
+    "$defs": {
+      "Address": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    },
+    "type": "object",
+    "properties": {
+      "address": {
+        "$ref": "#/$defs/Address"
+      }
+    },
+    "required": [
+      "address"
+    ]
+  }
+}

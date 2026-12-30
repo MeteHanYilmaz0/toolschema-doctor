@@ -1,0 +1,24 @@
+{
+  "name": "configure_retry",
+  "description": "Configure retry policy.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "config": {
+        "type": "object",
+        "properties": {
+          "retry": {
+            "allOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "minimum": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

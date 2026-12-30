@@ -1,0 +1,12 @@
+{
+  "name": "read_schema_version",
+  "description": "Read schema version.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "const": "v1"
+      }
+    }
+  }
+}

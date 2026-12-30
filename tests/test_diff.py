@@ -628,3 +628,156 @@ def test_three_class_confusion_matrix_separates_conservative_inconclusive() -> N
     assert summary["false_compatible_rate"] == 0.5
     assert summary["inconclusive_rate"] == 0.4
     assert summary["analysis_coverage"] == 0.6
+
+
+def _nested_object_schema(depth: int, leaf_schema: dict) -> dict:
+    node = leaf_schema
+    for _ in range(depth):
+        node = {"type": "object", "properties": {"child": node}}
+    return node
+
+
+def test_depth_limit_returns_inconclusive() -> None:
+    old_schema = _nested_object_schema(70, {"type": "string"})
+    new_schema = _nested_object_schema(70, {"type": "integer"})
+    old_tools, _ = load_tools_from_data(
+        {"name": "deep_op", "description": "Deep schema.", "inputSchema": old_schema},
+        source="v1.json",
+    )
+    new_tools, _ = load_tools_from_data(
+        {"name": "deep_op", "description": "Deep schema.", "inputSchema": new_schema},
+        source="v2.json",
+    )
+    report = diff_tools(old_tools, new_tools)
+    assert report.inconclusive_count >= 1
+    assert any(c.code == "TSD110" and c.severity == "warning" for c in report.changes)
+    assert report.exit_code(on_inconclusive="fail") == 3
+
+
+def test_input_enum_expansion_is_safe() -> None:
+    old_schema = {
+        "type": "object",
+        "properties": {"status": {"type": "string", "enum": ["success", "failed"]}},
+    }
+    new_schema = {
+        "type": "object",
+        "properties": {"status": {"type": "string", "enum": ["success", "failed", "pending"]}},
+    }
+    assert diff_schemas(old_schema, new_schema, tool_name="job", direction="input") == []
+
+
+def test_output_enum_expansion_is_breaking() -> None:
+    old_schema = {
+        "type": "object",
+        "properties": {"status": {"type": "string", "enum": ["success", "failed"]}},
+    }
+    new_schema = {
+        "type": "object",
+        "properties": {"status": {"type": "string", "enum": ["success", "failed", "pending"]}},
+    }
+    changes = diff_schemas(old_schema, new_schema, tool_name="job", direction="output")
+    assert any(
+        c.code == "TSD105"
+        and c.severity == "breaking"
+        and c.json_path == "$.properties.status.enum"
+        for c in changes
+    )
+
+
+def test_recursive_ref_constraint_change() -> None:
+    def _build(min_len: int) -> dict:
+        return {
+            "$defs": {
+                "Node": {
+                    "type": "object",
+                    "properties": {
+                        "label": {"type": "string", "minLength": min_len},
+                        "next": {"$ref": "#/$defs/Node"},
+                    },
+                    "required": ["label"],
+                }
+            },
+            "$ref": "#/$defs/Node",
+        }
+
+    changes = diff_schemas(_build(2), _build(8), tool_name="tree", direction="input")
+    assert any(
+        c.code == "TSD105"
+        and c.severity == "breaking"
+        and c.json_path == "$.properties.label.minLength"
+        for c in changes
+    )
+
+
+def test_unknown_ref_never_reports_safe() -> None:
+    old_tools, _ = load_tools_from_data(
+        {
+            "name": "lookup",
+            "description": "Lookup item.",
+            "inputSchema": {"type": "object", "properties": {"item": {"$ref": "#/$defs/MissingA"}}},
+        },
+        source="v1.json",
+    )
+    new_tools, _ = load_tools_from_data(
+        {
+            "name": "lookup",
+            "description": "Lookup item.",
+            "inputSchema": {"type": "object", "properties": {"item": {"$ref": "#/$defs/MissingB"}}},
+        },
+        source="v2.json",
+    )
+    report = diff_tools(old_tools, new_tools)
+    assert report.inconclusive_count >= 1
+    assert report.exit_code(on_inconclusive="fail") == 3
+
+
+def test_equivalent_schema_reordering() -> None:
+    s1 = {
+        "type": "object",
+        "properties": {"alpha": {"type": "string"}, "beta": {"type": "integer"}},
+        "required": ["alpha", "beta"],
+    }
+    s2 = {
+        "type": "object",
+        "properties": {"beta": {"type": "integer"}, "alpha": {"type": "string"}},
+        "required": ["beta", "alpha"],
+    }
+    assert diff_schemas(s1, s2, tool_name="reordered", direction="input") == []
+    assert diff_schemas(s1, s2, tool_name="reordered", direction="output") == []
+
+
+def test_boolean_and_integer_enum_distinction() -> None:
+    bool_true = {"type": "object", "properties": {"flag": {"enum": [True]}}}
+    int_one = {"type": "object", "properties": {"flag": {"enum": [1]}}}
+    bool_false = {"type": "object", "properties": {"flag": {"enum": [False]}}}
+    int_zero = {"type": "object", "properties": {"flag": {"enum": [0]}}}
+
+    assert any(
+        c.code == "TSD105" and c.severity == "breaking"
+        for c in diff_schemas(bool_true, int_one, tool_name="flags", direction="input")
+    )
+    assert any(
+        c.code == "TSD105" and c.severity == "breaking"
+        for c in diff_schemas(bool_false, int_zero, tool_name="flags", direction="output")
+    )
+    assert diff_schemas(bool_true, bool_true, tool_name="flags", direction="input") == []
+
+
+def test_output_added_property_breaks_strict_additional_properties_false() -> None:
+    old_schema = {
+        "type": "object",
+        "properties": {"id": {"type": "string"}},
+        "required": ["id"],
+        "additionalProperties": False,
+    }
+    new_schema = {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "trace_id": {"type": "string"}},
+        "required": ["id"],
+        "additionalProperties": False,
+    }
+    changes = diff_schemas(old_schema, new_schema, tool_name="get_item", direction="output")
+    assert any(
+        c.code == "TSD105" and c.severity == "breaking" and c.json_path == "$.properties.trace_id"
+        for c in changes
+    )

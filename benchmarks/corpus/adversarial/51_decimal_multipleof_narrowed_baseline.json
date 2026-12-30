@@ -1,0 +1,13 @@
+{
+  "name": "transfer_funds",
+  "description": "Transfer funds.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number",
+        "multipleOf": 0.1
+      }
+    }
+  }
+}

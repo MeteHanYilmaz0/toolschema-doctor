@@ -1,0 +1,12 @@
+{
+  "name": "check_health",
+  "description": "Return health status.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "degraded": {
+        "const": 0
+      }
+    }
+  }
+}

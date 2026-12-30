@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from toolschema_doctor import diff_schemas, load_tools_from_data
 from toolschema_doctor.cli import main
-from toolschema_doctor.migrate import analyze_migration
+from toolschema_doctor.migrate import _validate_value, analyze_migration
 
 
 def test_extended_constraints_input_and_output_directions() -> None:
@@ -239,3 +241,51 @@ def test_migrate_command_and_historical_trace_replay(tmp_path: Path, capsys) -> 
     assert out["target_provider"] == "gemini"
     assert out_bundle.exists()
     assert out_html.exists()
+
+
+@pytest.mark.parametrize(
+    ("schema", "value"),
+    [
+        # Matching anyOf must not bypass minLength.
+        (
+            {
+                "anyOf": [
+                    {"type": "string"},
+                    {"type": "integer"},
+                ],
+                "minLength": 5,
+            },
+            "abc",
+        ),
+        # JSON Boolean true is different from numeric 1.
+        (
+            {"const": True},
+            1,
+        ),
+        # JSON Boolean false is different from numeric 0.
+        (
+            {"enum": [False]},
+            0,
+        ),
+        # JSON Boolean true is different from numeric 1 in enum.
+        (
+            {"enum": [True]},
+            1,
+        ),
+    ],
+)
+def test_invalid_values_are_rejected(schema: dict, value: object) -> None:
+    errors = _validate_value(value, schema)
+    assert errors, f"Expected validation failure for {value!r} against {schema!r}"
+
+
+def test_anyof_sibling_constraints_accept_valid_values() -> None:
+    schema = {
+        "anyOf": [{"type": "string"}, {"type": "integer"}],
+        "minLength": 5,
+    }
+    assert _validate_value("abcdef", schema) == []
+    assert _validate_value(42, schema) == []
+    assert _validate_value(True, {"const": True}) == []
+    assert _validate_value(False, {"enum": [False]}) == []
+    assert _validate_value(1.0, {"const": 1}) == []

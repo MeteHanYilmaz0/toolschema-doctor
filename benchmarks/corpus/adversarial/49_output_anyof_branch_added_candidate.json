@@ -1,0 +1,29 @@
+{
+  "name": "fetch_payment",
+  "description": "Fetch payment details.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "settlement": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "settled_at": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "retry_after": {
+                "type": "integer"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

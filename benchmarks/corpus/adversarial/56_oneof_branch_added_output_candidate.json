@@ -1,0 +1,22 @@
+{
+  "name": "emit_event",
+  "description": "Emit event.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "payload": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  }
+}

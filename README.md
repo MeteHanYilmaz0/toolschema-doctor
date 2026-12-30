@@ -161,27 +161,32 @@ See detailed engineering docs: [Architecture](docs/architecture.md) · [ADRs](do
 
 ## Performance & Accuracy Benchmarks
 
-Measured locally on Python 3.12.10 (Windows 11 AMD64, 3 warmup + 20 timed trials, nearest-rank `p95`) using [`benchmarks/run_performance.py`](benchmarks/run_performance.py) and [`benchmarks/run_accuracy.py`](benchmarks/run_accuracy.py):
+Measured locally on Python 3.12.10 (Windows 11 AMD64, `pytest 9.2.0`, `jsonschema 4.26.0`, `3` warmup + `20` timed trials, nearest-rank `p95`) with raw JSON reports saved under [`benchmarks/results/`](benchmarks/results/):
 
 ### Latency & Memory
 
 | Workload | Median | p95 (nearest-rank) | Peak Memory |
 |---|---|---|---|
-| Test suite (`pytest -q`) | **44 passed** | — | — |
-| 100 synthetic schemas audit (`audit_tools`) | **11.21 ms** | **12.23 ms** | **137.9 KiB** |
-| 100 synthetic schemas normalize (`openai-strict`) | **6.88 ms** | **7.36 ms** | **134.4 KiB** |
-| 100 synthetic schemas regression diff (`diff_tools`) | **45.86 ms** | **47.66 ms** | **58.3 KiB** |
-| 40 curated multi-provider corpus pairs (`diff_tools`) | **17.93 ms** | **18.89 ms** | **21.9 KiB** |
+| Test suite (`pytest -q`) | **108 passed** | — | — |
+| 100 synthetic schemas audit (`audit_tools`) | **3.63 ms** | **4.90 ms** | **137.9 KiB** |
+| 100 synthetic schemas normalize (`openai-strict`) | **2.54 ms** | **3.04 ms** | **134.4 KiB** |
+| 100 synthetic schemas regression diff (`diff_tools`) | **16.87 ms** | **20.83 ms** | **58.3 KiB** |
+| 56 multi-provider & adversarial corpus pairs (`diff_tools`) | **15.61 ms** | **16.69 ms** | **284.4 KiB** |
 
-### Contract Regression Corpus (`benchmarks/corpus/`)
+### Contract Regression Corpus (`benchmarks/corpus/`, 56 Cases) & Draft 2020-12 Oracle
 
-Evaluated using a **3×3 confusion matrix** (`compatible`, `breaking`, `inconclusive`) reporting `breaking_precision`, `breaking_recall`, `false_compatible_rate`, `inconclusive_rate`, `analysis_coverage`, `location_accuracy`, and explicit `TSD110` rate across **40 curated cases** spanning OpenAI, Claude, Gemini, and MCP (`input` and `output` contracts, `pattern`/`multipleOf`/`const`/`uniqueItems`/`dependentRequired`/schema-valued `additionalProperties`, recursive `$defs`/`$ref`, structured `anyOf` unions, and **4 / 4** unsupported `oneOf`/`allOf`/`not`/unresolved `$ref` cases explicitly marked inconclusive via `TSD110`), alongside bidirectional differential witness checks against `jsonschema.Draft202012Validator` as an independent standards reference oracle. Broader validation against arbitrary external schemas remains under evaluation.
+Evaluated using a **3×3 confusion matrix** (`compatible`, `breaking`, `inconclusive`) in [`benchmarks/results/accuracy_report.json`](benchmarks/results/accuracy_report.json) across **56 labeled pairs** (40 multi-provider OpenAI/Claude/Gemini/MCP pairs + 16 adversarial false-positive, false-negative, bool-vs-int, recursive-`$ref`, and depth-limit `TSD110` traps):
+
+- **Breaking precision / recall:** `100.00%` / `100.00%` (`35 / 35` breaking, `13 / 13` compatible, `0` false positives, `0` false-compatible missed regressions)
+- **Unsupported / depth-limit inconclusive (`TSD110`):** `8 / 8` (`14.29%` inconclusive rate, `85.71%` analysis coverage, `100.00%` JSON-path location accuracy)
+- **Randomized Draft 2020-12 differential benchmark (`benchmarks/results/differential_report.json`, 500 nested pairs/direction vs `jsonschema 4.26.0`):** `203` input-compatible (`0` false-compatible witnesses), `297` input-breaking (`149` witnessed), `161` output-compatible (`0` false-compatible witnesses), `339` output-breaking (`183` witnessed)
 
 Reproduce locally:
 
 ```bash
-python benchmarks/run_accuracy.py
-python benchmarks/run_performance.py
+python benchmarks/run_accuracy.py --write
+python benchmarks/run_differential.py --pairs 500 --write
+python benchmarks/run_performance.py --write
 python benchmarks/benchmark_suite.py
 ```
 

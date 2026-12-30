@@ -7,6 +7,7 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from toolschema_doctor._diff_rules import _json_equal
 from toolschema_doctor.budget import estimate_tokens
 from toolschema_doctor.checker import audit_tool
 from toolschema_doctor.models import ProviderTarget, ToolSpec
@@ -56,10 +57,13 @@ def _validate_value(value: Any, schema: dict[str, Any], path: str = "$") -> list
     if not isinstance(schema, dict):
         return errors
 
-    if "anyOf" in schema and isinstance(schema["anyOf"], list):
-        if any(not _validate_value(value, opt, path) for opt in schema["anyOf"]):
-            return []
-        return [f"{path}: value did not match anyOf variants"]
+    if (
+        "anyOf" in schema
+        and isinstance(schema["anyOf"], list)
+        and not any(not _validate_value(value, opt, path) for opt in schema["anyOf"])
+    ):
+        errors.append(f"{path}: value did not match anyOf variants")
+        return errors
 
     expected_type = schema.get("type")
     if expected_type is not None:
@@ -68,9 +72,11 @@ def _validate_value(value: Any, schema: dict[str, Any], path: str = "$") -> list
             errors.append(f"{path}: expected type {expected_type!r}, got {type(value).__name__}")
             return errors
 
-    if "const" in schema and value != schema["const"]:
+    if "const" in schema and not _json_equal(value, schema["const"]):
         errors.append(f"{path}: expected const {schema['const']!r}, got {value!r}")
-    if isinstance(schema.get("enum"), list) and value not in schema["enum"]:
+    if isinstance(schema.get("enum"), list) and not any(
+        _json_equal(value, item) for item in schema["enum"]
+    ):
         errors.append(f"{path}: value {value!r} not in enum {schema['enum']!r}")
 
     if isinstance(value, str):
@@ -88,7 +94,11 @@ def _validate_value(value: Any, schema: dict[str, Any], path: str = "$") -> list
             errors.append(f"{path}: {value} > maximum {schema['maximum']}")
 
     if isinstance(value, list):
-        if schema.get("uniqueItems") and len({repr(x) for x in value}) != len(value):
+        if schema.get("uniqueItems") and any(
+            _json_equal(value[i], value[j])
+            for i in range(len(value))
+            for j in range(i + 1, len(value))
+        ):
             errors.append(f"{path}: duplicate array items violate uniqueItems")
         if isinstance(schema.get("items"), dict):
             for idx, item in enumerate(value):
