@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -392,6 +393,26 @@ def load_tools_from_paths(paths: list[Path]) -> tuple[list[ToolSpec], list[Diagn
     diags: list[Diagnostic] = []
 
     for path in paths:
+        if str(path) == "-":
+            try:
+                raw = json.loads(sys.stdin.read())
+            except json.JSONDecodeError as exc:
+                diags.append(
+                    Diagnostic(
+                        code="TSD001",
+                        severity="error",
+                        target="general",
+                        tool_name="stdin",
+                        json_path="$",
+                        message=f"Invalid JSON from stdin: {exc}",
+                        source="<stdin>",
+                    )
+                )
+                continue
+            stdin_tools, stdin_diags = load_tools_from_data(raw, source="<stdin>")
+            tools.extend(stdin_tools)
+            diags.extend(stdin_diags)
+            continue
         if not path.exists():
             diags.append(
                 Diagnostic(
@@ -405,7 +426,8 @@ def load_tools_from_paths(paths: list[Path]) -> tuple[list[ToolSpec], list[Diagn
                 )
             )
 
-    for file_path in _iter_input_files(paths):
+    file_paths = [p for p in paths if str(p) != "-"]
+    for file_path in _iter_input_files(file_paths):
         if file_path.suffix == ".py":
             try:
                 tools.extend(load_tools_from_python(file_path))

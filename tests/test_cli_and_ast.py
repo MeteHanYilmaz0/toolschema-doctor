@@ -116,6 +116,30 @@ def test_cli_check_normalize_and_budget_end_to_end(tmp_path: Path, capsys) -> No
     assert main(["check", str(out_file), "--targets", "invalid-provider"]) == 2
 
 
+def test_cli_reads_schema_from_stdin(monkeypatch, capsys) -> None:
+    import io
+
+    payload = json.dumps(
+        {
+            "tools": [
+                {
+                    "name": "ping",
+                    "description": "Check service health.",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {"target": {"type": "string", "description": "Host"}},
+                        "required": ["target"],
+                        "additionalProperties": False,
+                    },
+                }
+            ]
+        }
+    )
+    monkeypatch.setattr("sys.stdin", io.StringIO(payload))
+    assert main(["check", "-", "--targets", "openai-strict", "--strict"]) == 0
+    _ = capsys.readouterr()
+
+
 def test_source_file_preserves_windows_drive_letter() -> None:
     assert _source_file(r"C:\repo\tools.json:12") == r"C:\repo\tools.json"
     assert _source_file(r"C:\repo\tools.json") == r"C:\repo\tools.json"
