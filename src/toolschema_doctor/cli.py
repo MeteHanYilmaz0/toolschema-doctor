@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from toolschema_doctor import __version__
 from toolschema_doctor.checker import audit_tools
 from toolschema_doctor.diff import SchemaDiffReport, diff_tools
 from toolschema_doctor.loader import load_tools_from_paths
@@ -227,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="toolschema-doctor",
         description="Audit, normalize, and measure AI agent & MCP tool JSON Schemas.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_check = sub.add_parser("check", help="Check tool schemas against provider targets.")
