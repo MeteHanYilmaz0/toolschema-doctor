@@ -247,10 +247,17 @@ toolschema-doctor diff v1_tools.json v2_tools.json --direction input --on-inconc
 toolschema-doctor diff v1_tools.json v2_tools.json --direction output --format github --strict
 toolschema-doctor diff v1_tools.json v2_tools.json --format sarif > changes.sarif
 toolschema-doctor diff v1_tools.json v2_tools.json --format markdown > changes.md
+toolschema-doctor diff v1_tools.json v2_tools.json --direction input --explain --generate-witness --format json
 ```
 
 Markdown output includes direction, tool/token counts and changes in tables for
 a PR or CI summary. It uses the same exit codes as the other formats.
+
+Pass `--explain --generate-witness` (with optional `--seed`, `--witness-budget`,
+and `--witness-timeout`) to attach concrete counterexample verification to each
+finding. When witness search exhausts its budget or hits conflicting/unsupported
+constraints, `verification` is reported honestly as `"unproven"` while preserving
+all structural findings.
 
 #### What if a payment tool adds `refunded`?
 

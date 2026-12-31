@@ -40,6 +40,7 @@ class SchemaDiffReport:
     changes: list[SchemaChange] = field(default_factory=list)
     targets: tuple[str, ...] = ALL_TARGETS
     direction: DiffDirection = "input"
+    explanations: list[dict[str, Any]] | None = None
 
     @property
     def breaking_count(self) -> int:
@@ -80,7 +81,7 @@ class SchemaDiffReport:
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize full diff report to a JSON-compatible dict."""
-        return {
+        payload: dict[str, Any] = {
             "summary": {
                 "direction": self.direction,
                 "baseline_tools": self.baseline_count,
@@ -95,3 +96,6 @@ class SchemaDiffReport:
             },
             "changes": [c.to_dict() for c in self.changes],
         }
+        if self.explanations is not None:
+            payload["explanations"] = self.explanations
+        return payload

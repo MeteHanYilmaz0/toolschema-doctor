@@ -362,48 +362,117 @@ def diff_tools(
     targets: tuple[str, ...] = ALL_TARGETS,
     direction: DiffDirection = "input",
     max_depth: int = _MAX_DIFF_DEPTH,
+    explain: bool = False,
+    generate_witness: bool = False,
+    seed: int = 0,
+    witness_budget: int = 256,
+    witness_timeout: float = 0.5,
 ) -> SchemaDiffReport:
     """Compare toolsets for contract, budget, and provider drift.
 
     ``max_depth`` applies to schema comparison as in ``diff_schemas``, not token
-    estimation or provider audits.
+    estimation or provider audits. Set ``explain=True`` or ``generate_witness=True``
+    to attach structured counterexample verification reports without dropping
+    independently proven structural findings.
     """
     if direction not in ("input", "output"):
         raise ValueError(f"Unsupported diff direction: {direction!r}")
     _validate_max_depth(max_depth)
     changes: list[SchemaChange] = []
+    explanations: list[dict[str, Any]] | None = [] if (explain or generate_witness) else None
     old_by_name = {t.name: t for t in baseline if t.name}
     new_by_name = {t.name: t for t in candidate if t.name}
+
+    if explanations is not None:
+        from toolschema_doctor.witness import explain_schema_diff, generate_witness_for_change
 
     baseline_tokens = sum(compute_tool_budget(t).total_tokens for t in baseline)
     candidate_tokens = sum(compute_tool_budget(t).total_tokens for t in candidate)
 
     for name in sorted(old_by_name):
         if name not in new_by_name:
-            changes.append(
-                SchemaChange(
-                    code="TSD101",
-                    severity="breaking",
-                    tool_name=name,
-                    json_path="$",
-                    message=f"Tool '{name}' was removed",
-                    old_value=name,
-                    new_value=None,
-                )
+            removed = SchemaChange(
+                code="TSD101",
+                severity="breaking",
+                tool_name=name,
+                json_path="$",
+                message=f"Tool '{name}' was removed",
+                old_value=name,
+                new_value=None,
             )
+            changes.append(removed)
+            if explanations is not None:
+                eff_budget = witness_budget if generate_witness else 0
+                explanations.append(
+                    generate_witness_for_change(
+                        old_by_name[name].schema,
+                        {},
+                        removed,
+                        direction=direction,
+                        seed=seed,
+                        budget=eff_budget,
+                        timeout_seconds=witness_timeout,
+                    ).to_dict()
+                )
             continue
 
         old_tool = old_by_name[name]
         new_tool = new_by_name[name]
-        changes.extend(
-            diff_schemas(
-                old_tool.schema,
-                new_tool.schema,
-                tool_name=name,
-                direction=direction,
-                max_depth=max_depth,
-            )
+        tool_changes = diff_schemas(
+            old_tool.schema,
+            new_tool.schema,
+            tool_name=name,
+            direction=direction,
+            max_depth=max_depth,
         )
+        changes.extend(tool_changes)
+        if explanations is not None and tool_changes:
+            if generate_witness:
+                tool_explanations = explain_schema_diff(
+                    old_tool.schema,
+                    new_tool.schema,
+                    tool_changes,
+                    direction=direction,
+                    seed=seed,
+                    budget=witness_budget,
+                    timeout_seconds=witness_timeout,
+                )
+                explanations.extend(item.to_dict() for item in tool_explanations)
+            else:
+                from toolschema_doctor.witness import detect_conflicting_constraints
+
+                conflicts = detect_conflicting_constraints(
+                    old_tool.schema
+                ) + detect_conflicting_constraints(new_tool.schema)
+                for ch in tool_changes:
+                    classification = (
+                        "inconclusive"
+                        if ch.code == "TSD110" or (conflicts and ch.severity == "breaking")
+                        else (
+                            "breaking"
+                            if ch.severity == "breaking"
+                            else ("info" if ch.severity == "info" else "compatible")
+                        )
+                    )
+                    reason = (
+                        f"Conflicting constraints detected: {'; '.join(conflicts)}"
+                        if conflicts and ch.severity == "breaking"
+                        else ch.message
+                    )
+                    explanations.append(
+                        {
+                            "classification": classification,
+                            "direction": direction,
+                            "path": ch.json_path,
+                            "reason": reason,
+                            "witness": None,
+                            "baseline_valid": None,
+                            "candidate_valid": None,
+                            "verification": "unproven",
+                            "code": ch.code,
+                            "tool_name": ch.tool_name,
+                        }
+                    )
 
         old_budget = compute_tool_budget(old_tool)
         new_budget = compute_tool_budget(new_tool)
@@ -469,4 +538,5 @@ def diff_tools(
         changes=changes,
         targets=targets,
         direction=direction,
+        explanations=explanations,
     )

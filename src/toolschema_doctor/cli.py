@@ -129,6 +129,17 @@ def _format_diff_text(report: SchemaDiffReport) -> str:
     for ch in report.changes:
         badge = ch.severity.upper()
         lines.append(f"[{badge}] {ch.code} {ch.tool_name} at {ch.json_path}: {ch.message}")
+    if report.explanations:
+        lines.append("")
+        lines.append("Witness verification:")
+        for exp in report.explanations:
+            witness_json = json.dumps(exp["witness"], sort_keys=True)
+            lines.append(
+                f"  - [{exp['verification']}] {exp['classification']} "
+                f"{exp['tool_name']} {exp['path']}: {exp['reason']} "
+                f"(witness={witness_json}, baseline_valid={exp['baseline_valid']}, "
+                f"candidate_valid={exp['candidate_valid']})"
+            )
     lines.append("")
     lines.append(
         f"Summary: {report.breaking_count} breaking, {report.warning_count} warning(s)."
@@ -172,6 +183,25 @@ def _format_diff_markdown(report: SchemaDiffReport) -> str:
     for change in report.changes:
         cells = (change.severity, change.code, change.tool_name, change.json_path, change.message)
         lines.append("| " + " | ".join(_markdown_cell(cell) for cell in cells) + " |")
+    if report.explanations:
+        lines.extend([
+            "",
+            "### Witness verification",
+            "",
+            "| Classification | Verification | Tool | JSON path | Witness | Reason |",
+            "| --- | --- | --- | --- | --- | --- |",
+        ])
+        for exp in report.explanations:
+            w_text = json.dumps(exp["witness"], sort_keys=True)
+            w_cells = (
+                str(exp["classification"]),
+                str(exp["verification"]),
+                str(exp["tool_name"]),
+                str(exp["path"]),
+                w_text,
+                str(exp["reason"]),
+            )
+            lines.append("| " + " | ".join(_markdown_cell(c) for c in w_cells) + " |")
     return "\n".join(lines)
 
 
@@ -290,6 +320,34 @@ def main(argv: list[str] | None = None) -> int:
         choices=("text", "json", "github", "sarif", "markdown"),
         default="text",
         help="Output format.",
+    )
+    p_diff.add_argument(
+        "--explain",
+        action="store_true",
+        help="Include structured explanations and verification status for each change.",
+    )
+    p_diff.add_argument(
+        "--generate-witness",
+        action="store_true",
+        help="Synthesize and verify concrete counterexample witnesses for breaking changes.",
+    )
+    p_diff.add_argument(
+        "--seed",
+        type=int,
+        default=0,
+        help="Deterministic random seed for reproducible witness search.",
+    )
+    p_diff.add_argument(
+        "--witness-budget",
+        type=int,
+        default=256,
+        help="Maximum candidate instances evaluated per finding during witness search.",
+    )
+    p_diff.add_argument(
+        "--witness-timeout",
+        type=float,
+        default=0.5,
+        help="Per-finding timeout in seconds during witness search.",
     )
 
     p_mig = sub.add_parser(
@@ -418,6 +476,11 @@ def main(argv: list[str] | None = None) -> int:
             cand_tools,
             targets=targets,
             direction=args.direction,
+            explain=args.explain,
+            generate_witness=args.generate_witness,
+            seed=args.seed,
+            witness_budget=args.witness_budget,
+            witness_timeout=args.witness_timeout,
         )
         if args.format == "json":
             print(json.dumps(diff_report.to_dict(), indent=2))

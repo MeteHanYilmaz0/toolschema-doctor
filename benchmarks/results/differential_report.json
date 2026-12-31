@@ -4,8 +4,11 @@
     "system": "Windows 11 (AMD64)",
     "jsonschema": "4.26.0",
     "seed": 20261230,
-    "pairs_per_direction": 500
+    "pairs_per_direction": 500,
+    "witness_budget": 256,
+    "witness_timeout_seconds": 0.25
   },
+  "reproducible_command": "python benchmarks/run_differential.py --pairs 500 --seed 20261230 --budget 256 --timeout 0.25 --write",
   "directions": {
     "input": {
       "total_pairs": 500,
@@ -14,7 +17,11 @@
       "inconclusive_classified": 0,
       "false_compatible_witnessed": 0,
       "compatible_witness_verified": 203,
-      "breaking_witnessed": 149
+      "breaking_witnessed": 296,
+      "breaking_witnessed_by_pool": 149,
+      "breaking_witnessed_by_synthesizer": 147,
+      "breaking_unproven": 1,
+      "witness_rate": 0.9966
     },
     "output": {
       "total_pairs": 500,
@@ -23,8 +30,96 @@
       "inconclusive_classified": 0,
       "false_compatible_witnessed": 0,
       "compatible_witness_verified": 161,
-      "breaking_witnessed": 183
+      "breaking_witnessed": 339,
+      "breaking_witnessed_by_pool": 183,
+      "breaking_witnessed_by_synthesizer": 156,
+      "breaking_unproven": 0,
+      "witness_rate": 1.0
     }
   },
-  "counterexamples": []
+  "false_positive_analysis": {
+    "input_breaking_unproven": 1,
+    "output_breaking_unproven": 0,
+    "interpretation": "An unproven breaking prediction lacks a discovered counterexample within the search budget. It may reflect a genuine break with a hard-to-reach witness (e.g., unsatisfiable nested constraints) or a conservative rule (e.g., open-object property removal)."
+  },
+  "false_negative_analysis": {
+    "input_false_compatible_witnessed": 0,
+    "output_false_compatible_witnessed": 0,
+    "interpretation": "Any witnessed false-compatible case is a verified missed breaking change (FN). Zero witnessed cases does not prove absence of bugs outside sampled/synthesized space."
+  },
+  "counterexamples": [],
+  "unproven_examples": [
+    {
+      "pair_index": 117,
+      "direction": "input",
+      "codes": [
+        "TSD102"
+      ],
+      "old_schema": {
+        "type": "object",
+        "properties": {
+          "alpha": {
+            "type": "number",
+            "minimum": 2.5,
+            "maximum": 52.5
+          },
+          "beta": {
+            "type": "object",
+            "properties": {
+              "alpha": {
+                "type": "number",
+                "minimum": 2.5,
+                "maximum": 12.5
+              },
+              "beta": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "alpha",
+              "beta"
+            ],
+            "additionalProperties": false
+          },
+          "gamma": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "alpha",
+          "beta",
+          "gamma"
+        ],
+        "additionalProperties": false
+      },
+      "new_schema": {
+        "type": "object",
+        "properties": {
+          "alpha": {
+            "type": "number",
+            "minimum": 2.5,
+            "maximum": 52.5
+          }
+        },
+        "required": [],
+        "additionalProperties": true
+      }
+    }
+  ],
+  "limitations": [
+    "Bounded random and targeted search cannot prove equivalence or disprove all unproven breaks.",
+    "Open-object property removal (additionalProperties: true) flags structural drift without a strict JSON Schema invalidity witness.",
+    "Schemas using oneOf, allOf, or not combinators are treated as inconclusive rather than guessed."
+  ]
 }

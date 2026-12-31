@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -29,7 +30,7 @@ def _infer_json_type(val: Any) -> str:
     if isinstance(val, int):
         return "integer"
     if isinstance(val, float):
-        return "number"
+        return "integer" if math.isfinite(val) and val.is_integer() else "number"
     if isinstance(val, str):
         return "string"
     if isinstance(val, list):

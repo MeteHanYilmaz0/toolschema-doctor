@@ -20,6 +20,14 @@ from toolschema_doctor.migrate import (
 )
 from toolschema_doctor.models import ALL_TARGETS, AuditReport, Diagnostic, ToolBudget, ToolSpec
 from toolschema_doctor.normalizer import normalize_schema, normalize_tool
+from toolschema_doctor.witness import (
+    WitnessReport,
+    detect_conflicting_constraints,
+    explain_schema_diff,
+    find_counterexample,
+    generate_witness_for_change,
+    validate_schema_instance,
+)
 
 __all__ = [
     "ALL_TARGETS",
@@ -33,19 +41,25 @@ __all__ = [
     "ToolBudget",
     "ToolMigrationItem",
     "ToolSpec",
+    "WitnessReport",
     "analyze_migration",
     "audit_tool",
     "audit_tools",
     "compute_tool_budget",
+    "detect_conflicting_constraints",
     "diff_schemas",
     "diff_tools",
     "estimate_tokens",
+    "explain_schema_diff",
+    "find_counterexample",
+    "generate_witness_for_change",
     "load_tools_from_data",
     "load_tools_from_paths",
     "normalize_schema",
     "normalize_tool",
     "render_migration_html",
     "resolve_provider_alias",
+    "validate_schema_instance",
 ]
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

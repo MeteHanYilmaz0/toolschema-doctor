@@ -4,8 +4,19 @@ All notable changes to `toolschema-doctor` are documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
 ### Added
-- Markdown output (`diff --format markdown`) for PR and CI summaries, including direction, tool/token counts, and a change table.
+- **Counterexample witness engine (`witness.py`)**: zero-dependency Draft 2020-12 subset validator and deterministic witness synthesizer supporting `--explain`, `--generate-witness`, `--seed`, `--witness-budget`, and `--witness-timeout` on `toolschema-doctor diff`. Reports `verification: confirmed|unproven`, explicit `inconclusive` outcomes on exhausted budgets or conflicting nested constraints, and preserves all structural findings even when witness search fails.
+- **Expanded differential witness benchmark (`benchmarks/run_differential.py`)**: reports concrete witness discovery rate (`pool` vs `synthesizer`), explicit unproven breaking counts, separate false-positive / false-negative analysis, minimal failing examples, reproducible command, and limitations.
+- **Regression suite (`tests/test_witness_and_regression.py`)**: covers enum witnesses (input removal and output addition), reordered and recursive schemas, strict `bool` vs `int` and `1` vs `1.0` equality, conflicting nested bounds, exhausted budgets/timeouts, unsupported combinators, and deterministic seed reproducibility.
+- **Community contributions**:
+  - Markdown output (`diff --format markdown`) for PR and CI summaries (#18, @9jaDevo).
+  - Top-level `--version` flag (#19, @SuNeK9).
+  - Configurable keyword-only `max_depth` on `diff_schemas` and `diff_tools` (#20, @MeteHanYilmaz0).
+
+### Fixed
+- Depth-limit `TSD110` handling, structured `anyOf` sibling validation, and strict bool/int JSON equality (carried forward from `main` since `v0.4.0`).
 
 ## [0.4.0] - 2026-12-29
 
