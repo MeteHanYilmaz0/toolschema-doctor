@@ -289,3 +289,37 @@ def test_anyof_sibling_constraints_accept_valid_values() -> None:
     assert _validate_value(True, {"const": True}) == []
     assert _validate_value(False, {"enum": [False]}) == []
     assert _validate_value(1.0, {"const": 1}) == []
+
+
+def test_openai_to_gemini_migration_example(capsys) -> None:
+    examples = Path(__file__).resolve().parents[1] / "examples"
+    argv = [
+        "migrate",
+        "--from", "openai",
+        "--to", "gemini",
+        "--tools", str(examples / "migration-openai-tools.json"),
+        "--traces", str(examples / "migration-traces.json"),
+    ]
+    assert main([*argv, "--format", "json"]) == 1
+    tools = {t["tool_name"]: t for t in json.loads(capsys.readouterr().out)["tools"]}
+
+    # Compatible: valid for Gemini as written, and every past call still fits.
+    assert tools["track_order"]["status"] == "Compatible"
+    assert tools["track_order"]["historical_compatible"] == 2
+
+    # Breaking: Gemini rejects an object schema without properties.
+    assert tools["list_warehouses"]["status"] == "Breaking"
+    assert any("TSD007" in error for error in tools["list_warehouses"]["target_errors"])
+
+    # Breaking: one past call sent the amount as text.
+    assert tools["refund_order"]["status"] == "Breaking"
+    assert tools["refund_order"]["historical_compatible"] == 1
+    assert "$.amount_cents" in tools["refund_order"]["sample_call_failures"][0]
+
+    # Estimates follow the schema text: Gemini drops additionalProperties and strict.
+    for tool in tools.values():
+        assert tool["from_tokens"] > tool["to_tokens"] > 10
+
+    assert main(argv) == 1
+    text = capsys.readouterr().out
+    assert "track_order" in text and "Compatible" in text and "Breaking" in text

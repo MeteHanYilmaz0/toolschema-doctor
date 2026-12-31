@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -255,8 +256,8 @@ def analyze_migration(
         dst_norm = normalize_tool(tool, target=dst_target)
         normalized_bundle.append(dst_norm)
 
-        from_tok = estimate_tokens(src_norm)
-        to_tok = estimate_tokens(dst_norm)
+        from_tok = estimate_tokens(json.dumps(src_norm, separators=(",", ":")))
+        to_tok = estimate_tokens(json.dumps(dst_norm, separators=(",", ":")))
         dst_schema = _extract_normalized_schema(dst_norm)
 
         hist_calls = calls_by_tool.get(tool.name, [])

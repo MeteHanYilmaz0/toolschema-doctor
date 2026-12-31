@@ -4,6 +4,12 @@ All notable changes to `toolschema-doctor` are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Runnable OpenAI-to-Gemini migration example (`examples/migration-openai-tools.json`, `examples/migration-traces.json`) with a README walkthrough and a regression test (#16).
+
+### Fixed
+- `migrate` estimated tokens from the number of top-level keys instead of the schema text, so every tool showed `1 -> 1 (+0)`.
+
 ## [0.5.0] - 2026-12-31
 
 ### Added
