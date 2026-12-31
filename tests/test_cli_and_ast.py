@@ -116,6 +116,35 @@ def test_cli_check_normalize_and_budget_end_to_end(tmp_path: Path, capsys) -> No
     assert main(["check", str(out_file), "--targets", "invalid-provider"]) == 2
 
 
+def test_cli_unicode_and_whitespace_paths(tmp_path: Path, capsys) -> None:
+    sub = tmp_path / "my tools 폴더"
+    sub.mkdir()
+    in_file = sub / "tööl schema.json"
+    in_file.write_text(
+        json.dumps(
+            {
+                "tools": [
+                    {
+                        "name": "get_weather",
+                        "description": "Fetch current weather.",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {"city": {"type": "string", "description": "City name"}},
+                            "required": ["city"],
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    out_file = sub / "normalized out.json"
+    assert main(["normalize", str(in_file), "--target", "openai-strict", "-o", str(out_file)]) == 0
+    assert out_file.exists()
+    assert main(["check", str(out_file), "--targets", "openai-strict", "--strict"]) == 0
+    _ = capsys.readouterr()
+
+
 def test_source_file_preserves_windows_drive_letter() -> None:
     assert _source_file(r"C:\repo\tools.json:12") == r"C:\repo\tools.json"
     assert _source_file(r"C:\repo\tools.json") == r"C:\repo\tools.json"
