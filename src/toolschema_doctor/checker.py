@@ -321,7 +321,7 @@ def _walk_schema_node(
                         )
                     )
                 req = set(node.get("required") or [])
-                missing_req = [k for k in props if k not in req]
+                missing_req = sorted(k for k in props if k not in req)
                 if missing_req:
                     diags.append(
                         Diagnostic(
@@ -608,4 +608,18 @@ def audit_tools(
                 source="<toolset>",
             )
         )
+    # Include both caller-supplied diagnostics and the combined budget warning.
+    severity_rank = {"error": 0, "warning": 1, "info": 2}
+    report.diagnostics.sort(
+        key=lambda d: (
+            severity_rank[d.severity],
+            d.tool_name,
+            d.json_path,
+            d.code,
+            d.message,
+            d.target,
+            d.source,
+            d.fixable,
+        )
+    )
     return report

@@ -7,7 +7,9 @@ import random
 import re
 from typing import Any
 
-from toolschema_doctor import diff_schemas
+import pytest
+
+from toolschema_doctor import Diagnostic, ToolSpec, audit_tools, diff_schemas, diff_tools
 from toolschema_doctor._diff_rules import _json_equal
 
 
@@ -160,6 +162,87 @@ def test_property_reflexivity_and_permutation_invariance() -> None:
             c.severity != "breaking"
             for c in diff_schemas(schema, reordered, direction="input")
         )
+
+
+def test_audit_report_orders_initial_nested_and_budget_diagnostics() -> None:
+    schema = {
+        "type": "object",
+        "$defs": {"value": {"type": "string", "maxLength": 3}},
+        "properties": {
+            "z": {"type": "integer", "minimum": 1},
+            "a": {"$ref": "#/$defs/value"},
+            "right": {"type": "string"},
+            "left": {"type": "string"},
+        },
+        "required": ["z", "a"],
+        "additionalProperties": False,
+    }
+    initial = [
+        Diagnostic("TSD001", "info", "general", "sample", "$", "note", source)
+        for source in ("z.json", "a.json")
+    ]
+
+    def findings(data, notes):
+        tool = ToolSpec("sample", "Look up a sample value", data, "sample.json", "mcp")
+        return audit_tools(
+            [tool], targets=("openai-strict",), max_tokens=1, initial_diagnostics=notes
+        ).diagnostics
+
+    result = findings(schema, initial)
+    reordered = copy.deepcopy(schema)
+    reordered["properties"] = dict(reversed(schema["properties"].items()))
+    reordered["required"].reverse()
+    assert result == findings(reordered, initial[::-1])
+    assert [d.json_path for d in result if d.severity == "error"] == [
+        "$.properties.a.maxLength",
+        "$.properties.z.minimum",
+        "$.required",
+    ]
+    assert "missing: left, right" in result[2].message
+    assert result[3].code == "TSD011"  # Toolset warning precedes per-tool warnings.
+    assert result[-2:] == initial[::-1]
+    assert initial[0].source == "z.json"
+    assert findings(schema, []) == result[:-2]
+
+
+@pytest.mark.parametrize("direction", ["input", "output"])
+def test_diff_report_orders_changes_across_schema_permutations(direction: str) -> None:
+    def tool(strict: bool, reverse: bool) -> ToolSpec:
+        props = {
+            "z": {"type": "integer" if strict else "string"},
+            "a": {"type": "boolean" if strict else "integer"},
+            "status": {"enum": ["open", "closed"]},
+            "value": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        }
+        required = list(props) if strict else ["status", "value"]
+        if reverse:
+            props = dict(reversed(props.items()))
+            required.reverse()
+            props["status"]["enum"].reverse()
+            props["value"]["anyOf"].reverse()
+        schema = {"type": "object", "properties": props, "required": required}
+        return ToolSpec("sample", "Look up a sample value", schema, "sample.json", "mcp")
+
+    def changes(old: ToolSpec, new: ToolSpec):
+        new.description += " detailed" * 80
+        extra = ToolSpec("extra", "New tool", {}, "extra.json", "mcp")
+        return diff_tools([old], [extra, new], targets=(), direction=direction).changes
+
+    before = direction == "output"
+    result = changes(tool(before, False), tool(not before, False))
+    assert result == changes(tool(before, True), tool(not before, True))
+    assert [(c.severity, c.json_path) for c in result] == [
+        ("breaking", "$.properties.a.type"),
+        ("breaking", "$.properties.z.type"),
+        ("breaking", "$.required"),
+        ("breaking", "$.required"),
+        ("warning", "$"),
+        ("info", "$"),
+    ]
+    assert "'a'" in result[2].message and "'z'" in result[3].message
+    assert not diff_tools(
+        [tool(before, False)], [tool(before, True)], targets=(), direction=direction
+    ).changes
 
 
 def test_differential_soundness_compatible_input_accepts_valid_old_witnesses() -> None:

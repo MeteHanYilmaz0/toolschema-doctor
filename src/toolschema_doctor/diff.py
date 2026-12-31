@@ -530,6 +530,10 @@ def diff_tools(
                 )
             )
 
+    severity_rank = {"breaking": 0, "warning": 1, "info": 2}
+    changes.sort(
+        key=lambda c: (severity_rank[c.severity], c.tool_name, c.json_path, c.code, c.message)
+    )
     return SchemaDiffReport(
         baseline_count=len(baseline),
         candidate_count=len(candidate),
