@@ -19,7 +19,7 @@ from toolschema_doctor._diff_rules import (
     _types_compatible,
 )
 from toolschema_doctor.budget import compute_tool_budget
-from toolschema_doctor.checker import _resolve_json_pointer, audit_tools
+from toolschema_doctor.checker import _resolve_json_pointer, _suggestion_suffix, audit_tools
 from toolschema_doctor.models import ALL_TARGETS, ToolSpec
 
 _MAX_DIFF_DEPTH = 64
@@ -120,7 +120,11 @@ def _diff_node(
                 severity="warning",
                 tool_name=tool_name,
                 json_path=f"{path}.$ref",
-                message=f"Unresolvable '$ref' ({missing!r}); contract compatibility is uncertain",
+                message=(
+                    f"Unresolvable '$ref' ({missing!r})"
+                    + _suggestion_suffix(old_root if old_missing_ref else new_root, missing)
+                    + "; contract compatibility is uncertain"
+                ),
                 old_value=old_missing_ref,
                 new_value=new_missing_ref,
             )
