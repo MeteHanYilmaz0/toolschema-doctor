@@ -39,8 +39,11 @@ ruff check src tests benchmarks
 # Run full unit, property, differential, and Draft 2020-12 oracle tests
 pytest -q
 
-# Evaluate the 40-pair multi-provider regression corpus
+# Evaluate the 56-pair multi-provider & adversarial regression corpus
 python benchmarks/run_accuracy.py
+
+# Run randomized Draft 2020-12 differential witness benchmark (500 pairs/direction)
+python benchmarks/run_differential.py --pairs 500 --seed 20261230
 
 # Run latency/memory and compatibility benchmark suites
 python benchmarks/run_performance.py
@@ -60,7 +63,8 @@ Every module under `src/toolschema_doctor/` has a single clear responsibility:
 | `src/toolschema_doctor/normalizer.py` | Dereferences local `#/$defs` / `#/definitions` and transforms schemas into provider-compatible envelopes |
 | `src/toolschema_doctor/_diff_models.py` | `SchemaChange`, `SchemaDiffReport`, compatibility direction, and inconclusive CI exit policies |
 | `src/toolschema_doctor/_diff_rules.py` | Modular compatibility rules (types, enums, numeric bounds, scalar/collection/object constraints, `anyOf`) |
-| `src/toolschema_doctor/diff.py` | Cycle-safe recursive schema/tool comparison engine (`diff_schemas`, `diff_tools`, `TSD101`–`TSD110`) |
+| `src/toolschema_doctor/diff.py` | Cycle-safe recursive schema/tool comparison engine (`diff_schemas`, `diff_tools`, `TSD101`–`TSD110`, configurable `max_depth`) |
+| `src/toolschema_doctor/witness.py` | Zero-dependency Draft 2020-12 subset validator, deterministic counterexample synthesizer, and conflicting-constraint diagnostics |
 | `src/toolschema_doctor/budget.py` | Prompt token footprint estimator across descriptions and parameter trees |
 | `src/toolschema_doctor/migrate.py` | Cross-provider migration readiness analyzer, trace replay, and HTML report generator |
 | `src/toolschema_doctor/cli.py` | CLI entry point (`check`, `normalize`, `budget`, `diff`, `migrate`) |
