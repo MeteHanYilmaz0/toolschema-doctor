@@ -637,6 +637,45 @@ def _nested_object_schema(depth: int, leaf_schema: dict) -> dict:
     return node
 
 
+@pytest.mark.parametrize("direction", ["input", "output"])
+@pytest.mark.parametrize(
+    ("limit", "code", "path"),
+    [
+        (0, "TSD110", "$.properties.entries"),
+        (1, "TSD110", "$.properties.entries.items"),
+        (2, "TSD110", "$.properties.entries.items.additionalProperties"),
+        (3, "TSD104", "$.properties.entries.items.additionalProperties.type"),
+        (4, "TSD104", "$.properties.entries.items.additionalProperties.type"),
+    ],
+)
+def test_configurable_diff_depth(direction, limit, code, path) -> None:
+    def schema(leaf_type):
+        entry = {"type": "object", "additionalProperties": {"type": leaf_type}}
+        return {"type": "object", "properties": {"entries": {"type": "array", "items": entry}}}
+
+    old, new = schema("integer"), schema("string")
+    changes = diff_schemas(old, new, tool_name="entries", direction=direction, max_depth=limit)
+    assert [(change.code, change.json_path) for change in changes] == [(code, path)]
+
+    def tools(parameters):
+        raw = {"name": "entries", "inputSchema": parameters}
+        return load_tools_from_data(raw, source="test")[0]
+
+    report = diff_tools(tools(old), tools(new), direction=direction, max_depth=limit, targets=())
+    assert report.changes == changes
+    assert report.inconclusive_count == int(code == "TSD110")
+
+
+@pytest.mark.parametrize(
+    ("invalid", "error"), [(-1, ValueError), (65, ValueError), (False, TypeError), (1.5, TypeError)]
+)
+def test_invalid_comparison_depth(invalid, error) -> None:
+    with pytest.raises(error, match="max_depth"):
+        diff_schemas({}, {}, max_depth=invalid)
+    with pytest.raises(error, match="max_depth"):
+        diff_tools([], [], max_depth=invalid)
+
+
 def test_depth_limit_returns_inconclusive() -> None:
     old_schema = _nested_object_schema(70, {"type": "string"})
     new_schema = _nested_object_schema(70, {"type": "integer"})
