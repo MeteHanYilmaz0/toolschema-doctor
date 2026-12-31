@@ -4,6 +4,9 @@ All notable changes to `toolschema-doctor` are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Markdown output (`diff --format markdown`) for PR and CI summaries, including direction, tool/token counts, and a change table.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

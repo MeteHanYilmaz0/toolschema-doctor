@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import sys
+from html import escape
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -134,6 +135,45 @@ def _format_diff_text(report: SchemaDiffReport) -> str:
     return "\n".join(lines)
 
 
+def _markdown_cell(value: str) -> str:
+    """Escape a schema value as plain text in a GFM table cell."""
+    text = escape(" ".join(value.splitlines()), quote=False)
+    return re.sub(r"[\\`*_{}\[\]|~]", lambda match: f"&#{ord(match[0])};", text)
+
+
+def _format_diff_markdown(report: SchemaDiffReport) -> str:
+    tool_delta = report.candidate_count - report.baseline_count
+    token_delta = report.token_delta
+    tool_sign = "+" if tool_delta > 0 else ""
+    token_sign = "+" if token_delta > 0 else ""
+    lines = [
+        f"## toolschema-doctor diff ({report.direction})",
+        "",
+        "| Metric | Baseline | Candidate | Delta |",
+        "| --- | ---: | ---: | ---: |",
+        f"| Tools | {report.baseline_count} | {report.candidate_count} | "
+        f"{tool_sign}{tool_delta} |",
+        f"| Tokens | {report.baseline_tokens} | {report.candidate_tokens} | "
+        f"{token_sign}{token_delta} |",
+        "",
+        f"**Summary:** {report.breaking_count} breaking, {report.warning_count} warning(s), "
+        f"{report.inconclusive_count} inconclusive (included in warnings).",
+        "",
+    ]
+    if not report.changes:
+        lines.append("PASS: No contract regressions detected.")
+        return "\n".join(lines)
+
+    lines.extend([
+        "| Severity | Code | Tool | JSON path | Message |",
+        "| --- | --- | --- | --- | --- |",
+    ])
+    for change in report.changes:
+        cells = (change.severity, change.code, change.tool_name, change.json_path, change.message)
+        lines.append("| " + " | ".join(_markdown_cell(cell) for cell in cells) + " |")
+    return "\n".join(lines)
+
+
 def _format_diff_github(report: SchemaDiffReport) -> str:
     lines: list[str] = []
     for ch in report.changes:
@@ -245,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_diff.add_argument(
         "--format",
-        choices=("text", "json", "github", "sarif"),
+        choices=("text", "json", "github", "sarif", "markdown"),
         default="text",
         help="Output format.",
     )
@@ -385,6 +425,8 @@ def main(argv: list[str] | None = None) -> int:
             # Prefer the candidate source, falling back to the baseline for removed tools.
             sources = {t.name: t.source for t in (*base_tools, *cand_tools)}
             print(json.dumps(_format_diff_sarif(diff_report, sources), indent=2))
+        elif args.format == "markdown":
+            print(_format_diff_markdown(diff_report))
         else:
             print(_format_diff_text(diff_report))
         return diff_report.exit_code(strict=args.strict, on_inconclusive=args.on_inconclusive)
