@@ -1,0 +1,57 @@
+# Example workflow: post a `toolschema-doctor diff` summary comment on pull requests.
+name: Tool Schema Diff
+
+on:
+  pull_request:
+    paths:
+      - "tools.json"
+      - "schemas/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install toolschema-doctor
+        run: pip install toolschema-doctor
+
+      - name: Diff tool schemas against base branch
+        id: schema_diff
+        run: |
+          git show "origin/${{ github.base_ref }}:tools.json" > base-tools.json
+          set +e
+          toolschema-doctor diff base-tools.json tools.json --format markdown > diff-report.md
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Comment diff report on PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const body = fs.existsSync("diff-report.md")
+              ? fs.readFileSync("diff-report.md", "utf8")
+              : "toolschema-doctor diff did not produce a report.";
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+      - name: Fail job on breaking schema changes
+        if: steps.schema_diff.outputs.exit_code != '0'
+        run: exit "${{ steps.schema_diff.outputs.exit_code }}"
