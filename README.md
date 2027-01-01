@@ -293,6 +293,26 @@ toolschema-doctor migrate \
   -o migrated_claude.json
 ```
 
+Try it with the files in [`examples/`](examples), from a copy of this repository:
+
+```bash
+toolschema-doctor migrate \
+  --from openai \
+  --to gemini \
+  --tools examples/migration-openai-tools.json \
+  --traces examples/migration-traces.json
+```
+
+```text
+Tool                         Schema Status  Historical Compat  Tokens
+--------------------------------------------------------------------------
+track_order                  Compatible     2/2                106 -> 87 (-19)
+list_warehouses              Breaking       n/a                58 -> 39 (-19)
+refund_order                 Breaking       1/2                103 -> 83 (-20)
+```
+
+`list_warehouses` breaks because Gemini rejects an object schema without properties. `refund_order` breaks because one past call sent `amount_cents` as text. The command exits with `1` because at least one tool is breaking.
+
 ## Python Library API
 
 ```python

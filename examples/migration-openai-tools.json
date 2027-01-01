@@ -1,0 +1,48 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "track_order",
+        "description": "Look up the delivery status of one order.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": { "type": "string", "description": "Order number shown on the receipt." },
+            "language": { "type": "string", "enum": ["en", "fr"], "description": "Language of the reply." }
+          },
+          "required": ["order_id", "language"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_warehouses",
+        "description": "List every warehouse. Takes no arguments.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "refund_order",
+        "description": "Refund part or all of an order.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": { "type": "string", "description": "Order number shown on the receipt." },
+            "amount_cents": { "type": "integer", "description": "Amount to refund, in cents." }
+          },
+          "required": ["order_id", "amount_cents"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

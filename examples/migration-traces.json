@@ -1,0 +1,8 @@
+{
+  "calls": [
+    { "tool_name": "track_order", "arguments": { "order_id": "A-1001", "language": "en" } },
+    { "tool_name": "track_order", "arguments": { "order_id": "A-1002", "language": "fr" } },
+    { "tool_name": "refund_order", "arguments": { "order_id": "A-1001", "amount_cents": 1250 } },
+    { "tool_name": "refund_order", "arguments": { "order_id": "A-1002", "amount_cents": "12.50" } }
+  ]
+}
