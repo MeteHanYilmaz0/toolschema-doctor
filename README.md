@@ -327,6 +327,11 @@ gemini_tools = [normalize_tool(t, target="gemini") for t in tools]
 diff_report = diff_tools(tools, updated_tools)
 ```
 
+`audit_tools()` orders diagnostics by severity (error, warning, info), then by tool name,
+JSON path, code and message. Target, source and fixability break remaining ties.
+`diff_tools()` orders changes by severity (breaking, warning, info), then by the same
+tool name, path, code and message fields. Paths retain the original array indices.
+
 ## Pre-commit & GitHub Action
 
 `.pre-commit-config.yaml`:
