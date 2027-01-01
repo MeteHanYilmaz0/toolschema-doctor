@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 from typing import Any
 
@@ -82,6 +83,27 @@ def _resolve_json_pointer(root: dict[str, Any], ref: str) -> Any | None:
     return curr
 
 
+def _nearest_ref_suggestions(root: dict[str, Any], ref: str) -> list[str]:
+    """Nearest existing ``#/$defs`` or ``#/definitions`` targets for a mistyped ref."""
+    parts = ref[2:].split("/") if ref.startswith("#/") else []
+    if len(parts) != 2 or parts[0] not in ("$defs", "definitions"):
+        return []
+    section = root.get(parts[0])
+    if not isinstance(section, dict):
+        return []
+    name = parts[1].replace("~1", "/").replace("~0", "~")
+    close = difflib.get_close_matches(name, list(section), n=3, cutoff=0.6)
+    return [f"#/{parts[0]}/{match}" for match in close]
+
+
+def _suggestion_suffix(root: dict[str, Any], ref: str) -> str:
+    suggestions = _nearest_ref_suggestions(root, ref)
+    if not suggestions:
+        return ""
+    listed = ", ".join(repr(item) for item in suggestions)
+    return f"; did you mean {listed}?"
+
+
 def _walk_schema_node(
     node: Any,
     root: dict[str, Any],
@@ -152,7 +174,8 @@ def _walk_schema_node(
                         target="general",
                         tool_name=tool.name,
                         json_path=f"{path}.$ref",
-                        message=f"Unresolved internal $ref target {ref!r}",
+                        message=f"Unresolved internal $ref target {ref!r}"
+                        + _suggestion_suffix(root, ref),
                         source=tool.source,
                     )
                 )
